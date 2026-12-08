@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112a2a">
+  <title>Energy Cybersecurity Quiz</title>
+  <style>
+    :root{color-scheme:light;--ink:#142d2d;--soft:#496060;--accent:#075b4e;--line:#c9d9d5;--paper:#f2f7f5}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+    header{background:#112a2a;color:#fff;padding:1.7rem 1rem 2rem}
+    header>div,main{max-width:46rem;margin:auto}
+    h1,h2,h3,p{margin:0 0 .65rem}
+    h1{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.12;letter-spacing:-.04em}
+    h2{font-size:clamp(1.3rem,4.8vw,1.75rem);line-height:1.25}
+    h3{font-size:1.05rem}
+    header p{margin:0;color:#cce7df}
+    main{padding:1.2rem 1rem 2.5rem}
+    button{font:inherit;cursor:pointer;min-height:46px;border-radius:.65rem;padding:.65rem .95rem;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:left}
+    button:hover:not(:disabled){border-color:var(--accent);background:#e7f4ee}
+    button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1669a5;outline-offset:3px}
+    .muted,small{color:var(--soft)}
+    small,.label{font-size:.9rem}
+    .label{font-weight:700;color:var(--accent)}
+    .grid,.options{display:grid;gap:.65rem}
+    @media(min-width:42rem){.grid{grid-template-columns:1fr 1fr}}
+    .tile strong,.tile small{display:block}
+    .tile strong{margin-bottom:.15rem}
+    .tile{padding:.8rem 1rem}
+    .mock,.panel{background:white;border:1px solid var(--line);border-radius:.9rem;padding:1rem;margin-bottom:1rem}
+    .mock{background:#ddf0e9}
+    .row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:0 0 .85rem}
+    .actions{margin:1rem 0 0}
+    .primary,.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+    button:disabled{cursor:default}
+    .primary:disabled{opacity:.5}
+    .option{text-align:left}
+    .option[aria-pressed="true"]{border:2px solid var(--accent);background:#e7f4ee;padding:calc(.65rem - 1px) calc(.95rem - 1px)}
+    .option.correct{background:#e0f3e7;border-color:#3d7953}
+    .option.wrong{background:#fbece8;border-color:#a54837}
+    .feedback{margin:1rem 0 0;padding:.7rem .8rem;background:#eef5f2;border-left:4px solid var(--accent)}
+    .feedback p,.review p{margin-bottom:.35rem}
+    progress{width:100%;height:.5rem;display:block;accent-color:var(--accent);margin:.3rem 0 .85rem}
+    .review{padding:.8rem 0;border-top:1px solid var(--line)}
+    .review:last-child{padding-bottom:0}
+    summary{cursor:pointer;font-weight:650;margin-bottom:.65rem}
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <header><div><h1>Energy Cybersecurity Quiz</h1><p>ASCI programme revision</p></div></header>
+  <main id="app"></main>
+  <script>
+    const nist = "https://csrc.nist.gov/pubs/sp/800/61/r3/final";
+    const cert = "https://www.cert-in.org.in/Directions70B.jsp";
+    const topics = [
+      {
+        title: "CERT-In, incident response and OT threats",
+        refs: ["NIST SP 800-61 Rev. 3", "CERT-In materials, agency overview", "OT Security, slides 7–11", "OT Security, slides 25–31", "OT Security, slides 33–44"],
+        questions: [
+          [1, "What is CERT-In’s national role under Section 70B of the IT Act?", "Cyber incident response and coordination", ["Accrediting oilfield safety inspectors", "Managing the power dispatch schedule", "Certifying every industrial control device"], "CERT-In is the national agency for cybersecurity incident response and related coordination."],
+          [0, "A security team compares a suspicious login with normal activity to see whether it is part of an incident. Which NIST function best fits?", "Detect", ["Govern", "Respond", "Recover"], "Detect covers finding and analysing suspicious events so that responders can determine whether an incident has occurred.", nist],
+          [0, "Which action belongs primarily to Respond?", "Containing a confirmed compromise", ["Defining a long-term risk appetite", "Detecting the first suspicious signal", "Verifying restored business services"], "Containment limits the impact and spread of an incident during response.", nist],
+          [0, "Which step best shows that a system is ready to return to service after a cyber incident?", "Validate that recovery succeeded and verify system integrity", ["Check that a backup file exists", "Confirm that the incident ticket can be found", "Wait for the number of SOC alerts to fall"], "Recovery includes verifying the restored assets and confirming that the service works safely before returning to normal operation.", nist],
+          [2, "In the course’s Purdue model, where does a pressure transmitter belong?", "Level 0, the physical process and field devices", ["Level 1, basic control", "Level 2, supervision", "Level 3.5, the industrial DMZ"], "A transmitter measures the physical process and sends its reading to a controller."],
+          [2, "Where does the refinery model place an operator’s HMI console?", "Level 2", ["Level 0", "Level 1", "Level 4"], "The HMI gives operators a supervisory view of the process and a way to issue permitted commands."],
+          [3, "Which measure directly reduces risk to an engineering workstation?", "Dedicate and harden it for approved engineering work", ["Let engineers use it for routine email", "Use it as a general web-browsing kiosk", "Grant every shift worker software installation rights"], "Engineering workstations can change controllers, so dedicated use and tight software controls reduce exposure."],
+          [3, "Which example best illustrates OT supply-chain risk?", "An approved vendor’s software update is compromised", ["A pump stops after a mechanical seal fails", "A technician enters a wrong local setpoint", "A technician independently reports a faulty sensor"], "Customers may trust the supplier’s distribution channel, so compromise can reach them through that relationship."],
+          [4, "Which safeguard was targeted in the TRITON case?", "Safety instrumented system", ["Enterprise backup service", "Plant historian replica", "Corporate identity directory"], "The case shows the importance of protecting the independent system that brings the process to a safe state."],
+          [4, "What general lesson does Colonial Pipeline illustrate?", "A business IT incident can interrupt physical operations", ["OT outages always begin at field devices", "A working HMI proves all services can continue normally", "Recovering office email alone is sufficient to resume operations"], "Operational decisions can depend on enterprise systems and confidence that critical services can keep running safely."]
+        ]
+      },
+      {
+        title: "Digital hygiene and security fundamentals",
+        refs: ["Digital Hygiene, slides 3–4", "Digital Hygiene, slides 9–13", "Digital Hygiene, slides 14–17", "Digital Hygiene, slide 18", "Digital Hygiene, slides 19–22"],
+        questions: [
+          [0, "An unauthorised update changes the value shown in a production report. Which part of the CIA triad is most directly affected?", "Integrity", ["Confidentiality", "Availability", "Least privilege"], "Integrity concerns the accuracy of data and protection against unauthorised changes."],
+          [0, "Which design best follows least privilege for an AI assistant that only needs to summarise approved reports?", "Read access to the approved reports", ["Read access to every department’s files", "Editor access to the approved reports", "Access to all files that its administrator can see"], "Least privilege limits an identity to the permissions it needs for its task."],
+          [0, "A login request comes from inside the office network. What would a zero-trust approach do?", "Evaluate identity, device and access policy before granting access", ["Grant access because the request came from an internal address", "Grant access if the request is during office hours", "Ask only whether the user has logged in before"], "Zero trust evaluates each request using policy and context. Network location alone provides insufficient assurance."],
+          [1, "Which arrangement best limits the impact if a password for one service leaks?", "A different long password for each service, stored in an approved password manager", ["One long password for all work services", "One base password with the service name added", "Monthly changes to one password shared across work accounts"], "Unique passwords stop one exposed password from directly opening other accounts."],
+          [1, "Which option is designed to resist a look-alike login site?", "A passkey or FIDO security key", ["An SMS one-time code", "A code sent by email", "An ordinary approve-or-deny push prompt"], "FIDO authentication is bound to the legitimate site, which helps prevent a fake site from capturing usable credentials."],
+          [1, "Your phone shows a sign-in approval request you did not initiate. What should you do?", "Deny it and report the unexpected request", ["Approve it and change the password later", "Wait for several prompts before taking action", "Share your code with anyone who calls to investigate"], "An unexpected prompt can indicate attempted account compromise. Denying and reporting helps security investigate."],
+          [2, "Before pasting a work document into an AI tool, which check matters most?", "Confirm that the tool is approved for the document’s data classification", ["Check whether the tool produces summaries in the right language", "Remove the document title and assume the text is safe", "Use a personal account to keep work history separate"], "The data classification and the organisation’s approval determine whether the content can be submitted."],
+          [2, "A browser extension wants permission to read and change data on every site. What should you do with it on a work device?", "Check approval and whether its access is necessary before installing", ["Install it because it solves an immediate work problem", "Install it under a personal browser profile", "Grant the permission if the extension has a high rating"], "Broad extension access can expose work sessions and sensitive data. Review the permission scope and use approved software."],
+          [3, "In the 3-2-1-1-0 backup rule, what does the final zero mean?", "Zero errors in recovery verification or restore tests", ["Zero overnight backups", "Zero copies on different media", "Zero time needed to restore service"], "Restore tests check that backups can actually be used when services fail."],
+          [4, "You entered your password and one-time code on a link from a suspicious work email. What should you do first?", "Contact the security team immediately through the known reporting channel", ["Wait to see if the account is locked", "Clear browser history and continue working", "Reply to the sender to ask whether the page is valid"], "Early reporting gives responders time to secure the account, revoke sessions and check for misuse."]
+        ]
+      },
+      {
+        title: "IT–OT systems, phishing and deepfakes",
+        refs: ["IT–OT Fundamentals, slides 13–20", "IT–OT Fundamentals, slide 24", "Threat Landscape, slides 12–20", "Threat Landscape, slides 22–26 and 38–42", "Vendor Compromise and Deepfakes, slides 14–16 and 25–39"],
+        questions: [
+          [0, "Which device is most likely to collect telemetry at an unmanned pipeline valve station?", "Remote terminal unit (RTU)", ["Corporate file server", "Industrial DMZ jump host", "Engineering workstation"], "An RTU collects local data and communicates with a central supervisory system at remote sites."],
+          [0, "Which system best fits a control centre supervising pumps and valves spread across several sites?", "SCADA", ["A standalone local PLC", "A single-plant DCS", "A corporate identity provider"], "SCADA is typically used for geographically distributed monitoring and supervisory control."],
+          [0, "Which system best fits integrated continuous process control inside a single refinery?", "Distributed control system (DCS)", ["Enterprise resource planning system", "Remote-access gateway", "Standalone remote telemetry unit"], "A DCS integrates controllers, I/O and operator stations for continuous plant control."],
+          [0, "What is the usual role of a PLC in a machine or process?", "Read inputs, execute control logic and drive outputs", ["Archive long-term trends for business analysts", "Approve and log vendor support requests", "Display fleet activity at the enterprise helpdesk"], "A programmable logic controller uses inputs and programmed logic to control equipment outputs."],
+          [1, "Which route best matches the course design for remote access to OT?", "MFA gateway, then an industrial DMZ jump host, then an approved target", ["Vendor laptop, then a direct connection to the controller", "Shared support desktop, then a permanent tunnel into OT", "Internet-facing HMI, then the plant network"], "A brokered route creates a controlled point for approving, restricting and logging remote sessions."],
+          [2, "A web page tells you to paste a command into your computer to pass a human-verification check. What should you do?", "Close the page and report the suspicious prompt", ["Run it after checking that the page uses HTTPS", "Run it in a non-administrator account", "Forward the link to a colleague and ask them to test it"], "A fake verification prompt can trick people into running untrusted commands. Treat it as a security event."],
+          [3, "Which scenario best illustrates an insider risk without malicious intent?", "A contractor accidentally sends a restricted plant file to the wrong recipient", ["A stranger sends a phishing email to a contractor", "A supplier discovers a vulnerability and follows disclosure procedures", "A control system loses power during a storm"], "Insider incidents can arise from mistakes by trusted people who already have legitimate access."],
+          [3, "What does double extortion typically add to ransomware encryption?", "A threat to leak stolen data", ["An automatic verified recovery test", "A demand to patch affected servers", "An offer to rotate all account credentials"], "Double extortion combines disruption from encryption with pressure based on disclosure of stolen information."],
+          [4, "An existing vendor email thread requests a new bank account for payment. What should you do before changing the details?", "Call the vendor on a number already in your records and follow payment controls", ["Confirm by replying to the same email thread", "Use the phone number supplied in the new message", "Make a test payment to the new account"], "A genuine account or thread can be compromised. An independently obtained contact verifies the request separately."],
+          [4, "A convincing executive video call asks for a secret urgent transfer. What is the best response?", "Pause and independently verify through a known channel and the approval process", ["Proceed if the executive’s speech and gestures look normal", "Ask the caller to repeat the instruction before approving", "Proceed once the caller follows up in the same chat"], "Voice and video can be impersonated. High-impact requests need verification through a channel you already trust."]
+        ]
+      },
+      {
+        title: "Critical infrastructure and protective controls",
+        refs: ["Critical Infrastructure, slides 5–9", "Critical Infrastructure, slides 10–13", "Critical Infrastructure, slides 20–29", "Critical Infrastructure, slides 29–30"],
+        questions: [
+          [0, "What is central to identifying critical information infrastructure under Section 70 of India’s IT Act?", "The debilitating impact its incapacitation or destruction could have", ["The number of licensed users on the system", "The purchase cost of the hardware", "Whether the system is reachable from the internet"], "The assessment focuses on consequences for national security, the economy, public health or safety."],
+          [0, "Which agency is designated under Section 70A for critical information infrastructure protection?", "NCIIPC", ["CERT-In", "PNGRB", "NIC"], "The National Critical Information Infrastructure Protection Centre is the national nodal agency for CII protection."],
+          [0, "Under CERT-In’s 28 April 2022 Directions, what is the deadline for a covered organisation to report an Annexure I incident?", "Within six hours of noticing it or being informed of it", ["Within six hours of completing the investigation", "Within 24 hours of noticing it", "At closure of the incident"], "The clock starts when the organisation notices the incident or is informed. Available details can be provided first and updated later.", cert],
+          [0, "What is the rolling log retention period specified in those Directions for ICT systems of covered organisations?", "180 days", ["30 days", "90 days", "365 days"], "The Directions specify a rolling 180-day period and require the logs to be maintained within Indian jurisdiction.", cert],
+          [1, "What role does an industrial DMZ serve in the course architecture?", "Mediate approved exchanges between enterprise IT and plant networks", ["Give enterprise users direct access to field controllers", "Host every plant controller in a single zone", "Replace access approval for vendor sessions"], "The DMZ provides a controlled boundary for services such as jump hosts and historian replicas."],
+          [1, "A supervisor asks for a routine patch on a live OT server. Which approach best balances risk and availability?", "Assess the risk with operations, test compatibility and plan an approved window", ["Use the ordinary desktop patch schedule for the plant server", "Patch live immediately based only on the severity score", "Defer the patch until the server is replaced, regardless of exposure"], "OT changes can affect the physical process. Risk-based planning includes compatibility, operational approval and recovery arrangements."],
+          [2, "The team suspects undocumented devices on a sensitive control network. What is a sensible way to improve visibility?", "Review engineering records and use approved passive network observation", ["Sweep every controller with an aggressive active scan", "Count devices using corporate laptop records", "Assume everything on the network is already in the asset register"], "Combining records and safe observation helps find gaps with less risk to live industrial equipment."],
+          [2, "In a zones-and-conduits design, what is a conduit?", "A controlled communication path between zones", ["A list of vendor maintenance windows", "A collection of devices with similar security needs", "A copy of the asset register inside a backup system"], "A zone groups assets with shared security requirements. A conduit governs permitted communication between zones."],
+          [3, "During an OT incident, process behaviour becomes uncertain. Who should direct whether the plant continues, goes manual, or shuts down?", "Operations, through the plant’s safety and incident procedures", ["The SOC alone, based on its alert severity", "The device vendor, based on warranty terms", "The network team alone, based on link status"], "Operations leads decisions affecting the live process, working with safety and cyber responders."],
+          [3, "Which is one of the five SANS ICS Critical Controls taught in the course?", "Network visibility and monitoring", ["An annual password reset for every local device", "A shared administrator account per facility", "One corporate firewall for all plant security needs"], "Visibility helps operators and defenders identify assets, understand normal traffic and detect deviations."]
+        ]
+      },
+      {
+        title: "Oil and gas governance, vendors and recovery",
+        refs: ["Oil and Gas Participant Copy, pp. 13–19", "Oil and Gas Participant Copy, pp. 22–30", "Oil and Gas Participant Copy, pp. 38–47", "Post-Training Toolkit, pp. 4–10", "Post-Training Toolkit, pp. 11–16"],
+        questions: [
+          [0, "When dangerous pressure exceeds a trip threshold, what is an independent SIS designed to do?", "Automatically bring the process to a safe state", ["Send a production forecast to finance", "Transfer control to the vendor support team", "Update the historian and await a management decision"], "A Safety Instrumented System responds to dangerous conditions to protect people, equipment and the environment."],
+          [0, "Which evidence best supports a claim that PLC logic changes are governed?", "A named owner and records linking approved changes to tested, deployed versions", ["A vendor brochure listing change-management features", "A map showing where the PLC is installed", "A statement that the same engineer has maintained it for years"], "Ownership and traceable change records show who authorises work and how the deployed logic was verified."],
+          [1, "What is the best setup for a vendor who needs two hours of remote support access?", "A named account, MFA, approved scope, logging and expiry", ["A shared account enabled for the quarter", "A permanent account used only when the vendor calls", "A direct connection with an engineer observing by phone"], "Time-limited, scoped access with accountability and monitoring reduces exposure before, during and after maintenance."],
+          [1, "Which item belongs in the contract before a vendor starts supporting a critical OT system?", "Incident notification obligations and the evidence the vendor must provide", ["A promise to determine reporting duties after an incident", "A verbal arrangement to share logs if convenient", "An agreement to let the vendor decide when the operator needs to know"], "Written obligations establish who must notify whom, when they must do it and what records are available."],
+          [4, "In the toolkit’s RACI matrix, what does A mean?", "Accountable for the outcome", ["Available outside working hours", "Authorised to perform all maintenance", "Advised only after a decision"], "The matrix assigns one accountable role per row. The responsible role does the work."],
+          [3, "During an initial incident notification, some affected systems are still being checked. What should the team do?", "Report known facts promptly, mark unknowns and follow up", ["Wait until every affected asset is confirmed", "Estimate the unknown details and report them as facts", "Send the notification only after restoration"], "An initial report records what the team knows at the time and preserves a record for later updates."],
+          [3, "An OT control-room alert appears alongside office ransomware. What comes first on the first-hour action card?", "Check whether anyone is in danger and whether the process is stable", ["Start writing the post-incident review", "Restore the enterprise file server", "Contact the vendor for a commercial quote"], "Safety and process stability guide the immediate response; evidence collection and notifications follow the incident plan."],
+          [3, "Using the toolkit’s governance checklist, how should a verbal “yes” with no evidence be scored?", "Partly", ["Yes", "No", "Unknown"], "The checklist reserves a full Yes for items supported by evidence."],
+          [2, "What should an authorised public update during an incident include?", "Verified facts, actions under way and when more information is expected", ["An estimated cause presented as confirmed", "An exact recovery time before the operations team validates it", "All raw evidence gathered by the incident team"], "Verified facts and a clear update plan let the organisation communicate while the situation develops."],
+          [4, "What best supports reopening vendor access or returning to normal operation after an incident?", "Documented recovery checks, safe operating status and named approval", ["The vendor says its password was reset", "No alerts have appeared during one shift", "The system replies to a network ping"], "The restart gate requires evidence and named sign-off for a safe, controlled return."]
+        ]
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const storageKey = "asci-energy-quiz-v1";
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {}
+    let attempt = saved.attempt || null;
+    let scores = saved.scores || {};
+
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ attempt, scores }));
+      } catch {}
+    }
+
+    function make(tag, text, classes) {
+      const element = document.createElement(tag);
+      if (text) element.textContent = text;
+      if (classes) element.className = classes;
+      return element;
+    }
+
+    function button(text, handler, classes) {
+      const element = make("button", text, classes);
+      element.type = "button";
+      element.addEventListener("click", handler);
+      return element;
+    }
+
+    function show(content) {
+      app.replaceChildren(content);
+      const heading = app.querySelector("h2");
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function shuffle(values) {
+      const result = [...values];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function itemsFor(topic) {
+      return topics[topic].questions.map((_, index) => ({ topic, index }));
+    }
+
+    function start(title, key, mode, items) {
+      attempt = {
+        title, key, mode, position: 0, selection: null, completed: false,
+        items: items.map(({ topic, index }) => ({
+          topic, index, order: shuffle([0, 1, 2, 3]), answer: null
+        }))
+      };
+      persist();
+      renderQuestion();
+    }
+
+    function best(key) {
+      const score = scores[key];
+      return score ? ` · Best ${score.correct}/${score.total}` : "";
+    }
+
+    function renderHome() {
+      const home = make("section");
+      home.append(make("h2", "Choose a quiz"));
+      if (attempt) {
+        const resume = make("div", "", "row");
+        resume.append(button(
+          attempt.completed ? "View last result" : `Resume ${attempt.mode === "mock" ? "mock quiz" : "practice"}`,
+          attempt.completed ? renderResults : renderQuestion,
+          "primary"
+        ));
+        if (!attempt.completed) {
+          resume.append(make("small", `${attempt.title} · Question ${attempt.position + 1} of ${attempt.items.length}`));
+        }
+        home.append(resume);
+      }
+
+      const mock = make("section", "", "mock");
+      const mockKey = "mock";
+      mock.append(
+        make("h3", "Mixed mock quiz"),
+        make("p", `20 questions across all five topics. Answers appear at the end${best(mockKey)}.`),
+        button("Start mock quiz", () => {
+          const sample = topics.flatMap((_, topic) => shuffle(itemsFor(topic)).slice(0, 4));
+          start("Mixed mock quiz", mockKey, mockKey, shuffle(sample));
+        }, "primary")
+      );
+      home.append(mock, make("h3", "Practice by topic"), make("p", "Get an explanation after each answer.", "muted"));
+      const grid = make("div", "", "grid");
+      topics.forEach(({ title, questions }, topic) => {
+        const key = `topic-${topic}`;
+        const tile = button("", () => start(title, key, "practice", shuffle(itemsFor(topic))), "tile");
+        tile.append(make("strong", title), make("small", `${questions.length} questions${best(key)}`));
+        grid.append(tile);
+      });
+      home.append(grid);
+      show(home);
+    }
+
+    function questionFor(item) {
+      const [reference, prompt, correct, distractors, explanation, url] = topics[item.topic].questions[item.index];
+      return {
+        prompt, options: [correct, ...distractors], explanation, url,
+        source: topics[item.topic].refs[reference]
+      };
+    }
+
+    function answerDetails(question) {
+      const details = make("div");
+      details.append(
+        make("p", `Correct answer: ${question.options[0]}`),
+        make("p", question.explanation)
+      );
+      const footnote = make("small");
+      if (question.url) {
+        const link = make("a", question.source);
+        link.href = question.url;
+        footnote.append(link);
+      } else {
+        footnote.textContent = question.source;
+      }
+      details.append(footnote);
+      return details;
+    }
+
+    function renderQuestion() {
+      const item = attempt.items[attempt.position];
+      const question = questionFor(item);
+      const practiceFeedback = attempt.mode === "practice" && item.answer !== null;
+      const panel = make("section", "", "panel");
+      const progressText = `Question ${attempt.position + 1} of ${attempt.items.length}`;
+      const progress = make("progress");
+      progress.max = attempt.items.length;
+      progress.value = attempt.items.filter(entry => entry.answer !== null).length;
+      progress.setAttribute("aria-label", "Questions answered");
+      panel.append(
+        make("p", attempt.title, "label"),
+        make("p", progressText, "muted"),
+        progress,
+        make("h2", question.prompt)
+      );
+
+      const options = make("div", "", "options");
+      options.setAttribute("role", "group");
+      options.setAttribute("aria-label", "Answer choices");
+      const nextLabel = attempt.position + 1 === attempt.items.length ? "See results" : "Next question";
+      const action = button(practiceFeedback || attempt.mode === "mock" ? nextLabel : "Check answer", () => {
+        if (!practiceFeedback) {
+          item.answer = attempt.selection;
+          attempt.selection = null;
+          if (attempt.mode === "practice") {
+            persist();
+            renderQuestion();
+            document.getElementById("answer-feedback").focus();
+            return;
+          }
+        }
+        advance();
+      }, "primary");
+      action.disabled = !practiceFeedback && attempt.selection === null;
+
+      item.order.forEach(choice => {
+        const option = button(question.options[choice], () => {
+          attempt.selection = choice;
+          for (const peer of options.children) peer.setAttribute("aria-pressed", String(peer === option));
+          action.disabled = false;
+          persist();
+        }, "option");
+        option.setAttribute("aria-pressed", String((practiceFeedback ? item.answer : attempt.selection) === choice));
+        if (practiceFeedback) {
+          option.disabled = true;
+          if (choice === 0) option.classList.add("correct");
+          if (choice === item.answer && choice !== 0) option.classList.add("wrong");
+        }
+        options.append(option);
+      });
+      panel.append(options);
+
+      if (practiceFeedback) {
+        const feedback = make("div", "", "feedback");
+        feedback.id = "answer-feedback";
+        feedback.tabIndex = -1;
+        feedback.append(make("h3", item.answer === 0 ? "Correct" : "Incorrect"), answerDetails(question));
+        panel.append(feedback);
+      }
+
+      const actions = make("div", "", "row actions");
+      actions.append(action, button("Quiz menu", renderHome));
+      panel.append(actions);
+      show(panel);
+    }
+
+    function advance() {
+      if (attempt.position + 1 < attempt.items.length) {
+        attempt.position++;
+        persist();
+        renderQuestion();
+        return;
+      }
+      attempt.completed = true;
+      const correct = attempt.items.filter(item => item.answer === 0).length;
+      if (attempt.key && correct > (scores[attempt.key]?.correct ?? -1)) {
+        scores[attempt.key] = { correct, total: attempt.items.length };
+      }
+      persist();
+      renderResults();
+    }
+
+    function renderResults() {
+      const missed = attempt.items.filter(item => item.answer !== 0);
+      const total = attempt.items.length;
+      const correct = total - missed.length;
+      const results = make("section", "", "panel");
+      results.append(
+        make("p", attempt.title, "label"),
+        make("h2", `${correct} of ${total} correct · ${Math.round(correct * 100 / total)}%`)
+      );
+      if (attempt.mode === "mock") {
+        const breakdown = make("ul");
+        topics.forEach(({ title }, topic) => {
+          const section = attempt.items.filter(item => item.topic === topic);
+          breakdown.append(make("li", `${title} · ${section.filter(item => item.answer === 0).length}/${section.length}`));
+        });
+        results.append(breakdown);
+      }
+      const actions = make("div", "", "row");
+      if (missed.length) {
+        actions.append(button("Retry missed questions", () => start("Retry missed questions", null, "practice", shuffle(missed)), "primary"));
+      }
+      actions.append(button("Quiz menu", renderHome));
+      results.append(actions);
+      const review = make("details");
+      review.open = missed.length > 0;
+      review.append(make("summary", missed.length ? `Review ${missed.length} missed` : "Review answers"));
+      for (const item of missed.length ? missed : attempt.items) {
+        const question = questionFor(item);
+        const entry = make("article", "", "review");
+        entry.append(make("h3", question.prompt), make("p", `Your answer: ${question.options[item.answer]}`), answerDetails(question));
+        review.append(entry);
+      }
+      results.append(review);
+      show(results);
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
